@@ -412,7 +412,7 @@ export default function Home() {
                   <span className="relative inline-flex rounded-full h-3 w-3 bg-[#b35a38]"></span>
                 </span>
                 <p className="font-black uppercase tracking-wide text-sm md:text-base">
-                  Ya esta sorteado el Challenger 125! 
+                  Se viene el ATP Finals! Los mejores 8 de cada categoria en el Club!
                 </p>
               </div>
             </div>
