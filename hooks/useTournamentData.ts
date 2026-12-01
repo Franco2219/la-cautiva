@@ -665,6 +665,51 @@ const findTotalColumnIndex = (rows: any[]): number => {
       });
 
       const totalPlayers = entryList.length; if (totalPlayers < 2) { alert("Mínimo 2 jugadores."); setIsLoading(false); return; }
+      // === LÓGICA EXCLUSIVA PARA MASTERS (FORMATO ATP FINALS) ===
+      if (tournamentShort === "Masters") {
+        let groupsOf4 = Math.floor(totalPlayers / 4);
+        const remainder = totalPlayers % 4;
+        let capacities: number[] = [];
+        for (let i = 0; i < groupsOf4; i++) capacities.push(4);
+        if (remainder === 3) capacities.push(3);
+        else if (remainder === 2) capacities.push(2);
+        else if (remainder === 1) {
+            if (capacities.length > 0) capacities[capacities.length - 1] += 1;
+            else capacities.push(1);
+        }
+        capacities = capacities.sort((a, b) => b - a);
+        const numGroups = capacities.length;
+
+        let groups = capacities.map((cap, i) => ({
+            groupName: `Zona ${i + 1}`,
+            capacity: cap,
+            players: [] as string[],
+            results: [["-","-","-","-"], ["-","-","-","-"], ["-","-","-","-"], ["-","-","-","-"]],
+            positions: ["-", "-", "-", "-"],
+            points: ["", "", "", ""],
+            diff: ["", "", "", ""]
+        }));
+
+        // Bombos de parejas según ranking: [0,1] (#1 y #2 fijos), [2,3] (#3 y #4), [4,5] (#5 y #6), [6,7] (#7 y #8)
+        for (let startIdx = 0; startIdx < entryList.length; startIdx += numGroups) {
+            const pot = entryList
+                .slice(startIdx, startIdx + numGroups)
+                .map((p, offset) => ({ ...p, seed: startIdx + offset + 1 }));
+
+            // El primer bombo (#1 y #2) va fijo en orden (1 a Zona 1, 2 a Zona 2). Los siguientes bombos se sortean.
+            const orderedPot = startIdx === 0 ? pot : [...pot].sort(() => Math.random() - 0.5);
+
+            orderedPot.forEach((player, gIdx) => {
+                if (groups[gIdx] && groups[gIdx].players.length < groups[gIdx].capacity) {
+                    groups[gIdx].players.push(`(${player.seed}) ${player.name}`);
+                }
+            });
+        }
+
+        setGroupData(groups);
+        setNavState({ ...navState, level: "group-phase", currentCat: categoryShort, currentTour: tournamentShort });
+        return;
+    }
       let groupsOf4 = 0; let groupsOf3 = 0; let groupsOf2 = 0; let capacities = [];
       if (tournamentShort === "Masters") { groupsOf4 = Math.floor(totalPlayers / 4); const remainder = totalPlayers % 4; for(let i=0; i<groupsOf4; i++) capacities.push(4); if (remainder === 3) capacities.push(3); else if (remainder === 2) capacities.push(2); else if (remainder === 1) { if (capacities.length > 0) capacities[ capacities.length - 1 ] += 1; else capacities.push(1); } } else { const remainder = totalPlayers % 3; if (remainder === 0) { groupsOf3 = totalPlayers / 3; } else if (remainder === 1) { groupsOf2 = 2; groupsOf3 = (totalPlayers - 4) / 3; } else if (remainder === 2) { groupsOf2 = 1; groupsOf3 = (totalPlayers - 2) / 3; } for(let i=0; i<groupsOf3; i++) capacities.push(3); for(let i=0; i<groupsOf2; i++) capacities.push(2); }
       capacities = capacities.sort((a, b) => b - a); const numGroups = capacities.length;
