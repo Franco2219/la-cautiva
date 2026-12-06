@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"; 
 import Image from "next/image";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Trophy, Users, Grid3x3, RefreshCw, ArrowLeft, Trash2, Loader2, Send, List, Shuffle, FileText, X, MapPin, Phone, MessageSquare, CheckCircle, AlertCircle, BarChart2, TrendingUp, History, Construction } from "lucide-react";
 import { tournaments, PRINT_STYLES } from "@/lib/constants"; 
@@ -403,7 +404,7 @@ export default function Home() {
   </div>
 )}
 
-        <div className="space-y-4 max-w-xl mx-auto print:w-full print:max-w-none">
+<div className="space-y-4 max-w-xl mx-auto print:w-full print:max-w-none">
           {navState.level === "home" && (
             <div className="mb-6 animate-in fade-in slide-in-from-bottom-4 duration-1000">
               <div className="bg-white/90 backdrop-blur-sm border-2 border-[#b35a38] text-[#b35a38] py-3 px-6 rounded-2xl shadow-xl flex items-center justify-center gap-3 mx-4 transform hover:scale-105 transition-transform duration-300">
@@ -416,7 +417,7 @@ export default function Home() {
                 </p>
               </div>
             </div>
-          )}
+)}
          
           
           {navState.level === "home" && <Button onClick={() => setNavState({ level: "main-menu" })} className="w-full h-28 text-2xl bg-[#b35a38] text-white font-black rounded-3xl border-b-8 border-[#8c3d26]">INGRESAR</Button>}
