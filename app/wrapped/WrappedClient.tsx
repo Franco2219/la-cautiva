@@ -449,9 +449,10 @@ export default function WrappedClient({ players }: Props) {
         );
 
         const [firstName, ...lastNameParts] = displayName.split(" ");
-ctx.font = "900 112px sans-serif";
-ctx.fillText(firstName, 96, 390);
-ctx.fillText(lastNameParts.join(" "), 96, 495);
+        ctx.fillStyle = "#f4f1ea";
+        ctx.font = "900 112px sans-serif";
+        ctx.fillText(firstName, 96, 390);
+        ctx.fillText(lastNameParts.join(" "), 96, 515);
 
         const winPct =
           player.partidos > 0
@@ -485,7 +486,7 @@ ctx.fillText(lastNameParts.join(" "), 96, 495);
           },
         ];
 
-        const startY = 560;
+        const startY = 580;
         const boxW = 430;
         const boxH = 260;
         const gap = 28;
@@ -512,14 +513,17 @@ ctx.fillText(lastNameParts.join(" "), 96, 495);
           ctx.fillText(c.sub, x + 34, y + 215);
         });
 
-        // Fila 3: Ranking (abajo de Mejor Racha) + Mejor Resultado
         const row3Y = startY + (boxH + gap) * 2;
         ctx.fillStyle = "#121212";
         ctx.fillRect(96, row3Y, boxW, boxH);
 
         ctx.fillStyle = "#71717a";
         ctx.font = "800 24px sans-serif";
-        ctx.fillText(`CAT. ${player.categoria_principal.toUpperCase()}`, 130, row3Y + 58);
+        ctx.fillText(
+          `CAT. ${player.categoria_principal.toUpperCase()}`,
+          130,
+          row3Y + 58
+        );
 
         ctx.fillStyle = "#b85032";
         ctx.font = "900 84px sans-serif";
@@ -717,7 +721,7 @@ ctx.fillText(lastNameParts.join(" "), 96, 495);
             ))}
           </div>
 
-          <div className="flex items-center justify-between pb-3.5 border-b border-zinc-900">
+          <div className="flex items-center justify-between pb-3.5">
             <div className="flex items-center gap-2 min-w-0">
               <span className="text-xs font-extrabold tracking-wider uppercase text-[#B85032] shrink-0">
                 La Cautiva 2026
@@ -760,27 +764,22 @@ ctx.fillText(lastNameParts.join(" "), 96, 495);
                 {displayPlayerName}
               </h2>
 
-              <div
-                style={{ animationDelay: "300ms" }}
-                className="stagger-in w-12 h-[1px] bg-zinc-700 my-7"
-              />
-
               <span
-                style={{ animationDelay: "400ms" }}
-                className="stagger-in text-xs uppercase tracking-[0.22em] text-[#B85032] font-bold"
+                style={{ animationDelay: "340ms" }}
+                className="stagger-in text-xs uppercase tracking-[0.22em] text-[#B85032] font-bold mt-8"
               >
                 Categoría {selectedPlayer.categoria_principal}
               </span>
 
               <span
-                style={{ animationDelay: "520ms" }}
+                style={{ animationDelay: "460ms" }}
                 className="stagger-in text-6xl font-black text-[#F4F1EA] mt-2 tabular-nums"
               >
                 #{selectedPlayer.ranking_pos}
               </span>
 
               <span
-                style={{ animationDelay: "640ms" }}
+                style={{ animationDelay: "580ms" }}
                 className="stagger-in text-xs text-zinc-400 mt-2 tracking-wide"
               >
                 {selectedPlayer.leyenda_posicion}
@@ -788,8 +787,8 @@ ctx.fillText(lastNameParts.join(" "), 96, 495);
 
               {selectedPlayer.subio_categoria && (
                 <p
-                  style={{ animationDelay: "760ms" }}
-                  className="stagger-in mt-6 text-xs font-bold uppercase tracking-wider text-[#7D9B56] border-t border-b border-zinc-800 py-2.5 px-4"
+                  style={{ animationDelay: "700ms" }}
+                  className="stagger-in mt-6 text-xs font-bold uppercase tracking-wider text-[#7D9B56] py-2.5 px-4"
                 >
                   Ascendiste de categoría este año ({selectedPlayer.categorias_jugadas})
                 </p>
@@ -809,7 +808,7 @@ ctx.fillText(lastNameParts.join(" "), 96, 495);
                 </h2>
               </div>
 
-              <div className="divide-y divide-zinc-800/90 border-t border-b border-zinc-800/90">
+              <div>
                 <div
                   style={{ animationDelay: "200ms" }}
                   className="stagger-in py-4 flex items-baseline justify-between"
@@ -863,9 +862,9 @@ ctx.fillText(lastNameParts.join(" "), 96, 495);
 
               <div
                 style={{ animationDelay: "180ms" }}
-                className="stagger-in grid grid-cols-2 divide-x divide-zinc-800 border border-zinc-800 bg-[#111111]"
+                className="stagger-in grid grid-cols-2 gap-2 bg-transparent"
               >
-                <div className="p-3.5">
+                <div className="p-3.5 bg-[#111111]">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
                     RANKING GENERAL
                   </p>
@@ -880,7 +879,7 @@ ctx.fillText(lastNameParts.join(" "), 96, 495);
                   </p>
                 </div>
 
-                <div className="p-3.5">
+                <div className="p-3.5 bg-[#111111]">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
                     EN CAT. {selectedPlayer.categoria_principal}
                   </p>
@@ -914,7 +913,7 @@ ctx.fillText(lastNameParts.join(" "), 96, 495);
                   TOP 10 PARTIDOS · CATEGORÍA{" "}
                   {selectedPlayer.categoria_principal}
                 </p>
-                <div className="divide-y divide-zinc-900 border-t border-b border-zinc-900 max-h-[210px] overflow-y-auto">
+                <div className="max-h-[210px] overflow-y-auto">
                   {matchesRankingStats.top10Category.map((row) => {
                     const isCurrent = row.rawJugador === selectedPlayer.jugador;
                     return (
@@ -957,9 +956,9 @@ ctx.fillText(lastNameParts.join(" "), 96, 495);
 
               <div
                 style={{ animationDelay: "200ms" }}
-                className="stagger-in grid grid-cols-2 divide-x divide-zinc-800 border border-zinc-800 bg-[#111111]"
+                className="stagger-in grid grid-cols-2 gap-2 bg-transparent"
               >
-                <div className="p-5 text-center">
+                <div className="p-5 text-center bg-[#111111]">
                   <p className="text-4xl font-black text-[#7D9B56] tabular-nums">
                     {selectedPlayer.ganados}
                   </p>
@@ -967,7 +966,7 @@ ctx.fillText(lastNameParts.join(" "), 96, 495);
                     Ganados
                   </p>
                 </div>
-                <div className="p-5 text-center">
+                <div className="p-5 text-center bg-[#111111]">
                   <p className="text-4xl font-black text-[#b54848] tabular-nums">
                     {selectedPlayer.perdidos}
                   </p>
@@ -991,7 +990,7 @@ ctx.fillText(lastNameParts.join(" "), 96, 495);
 
               <div
                 style={{ animationDelay: "460ms" }}
-                className="stagger-in border-t border-b border-zinc-800 py-4 space-y-1.5"
+                className="stagger-in py-4 space-y-1.5"
               >
                 <p className="text-[10px] text-zinc-500 uppercase tracking-[0.2em] font-bold">
                   Tu punto más alto
@@ -1084,9 +1083,9 @@ ctx.fillText(lastNameParts.join(" "), 96, 495);
 
               <div
                 style={{ animationDelay: "200ms" }}
-                className="stagger-in grid grid-cols-3 divide-x divide-zinc-800 border border-zinc-800 bg-[#111111]"
+                className="stagger-in grid grid-cols-3 gap-2 bg-transparent"
               >
-                <div className="p-4 text-center">
+                <div className="p-4 text-center bg-[#111111]">
                   <p className="text-3xl font-black text-[#F4F1EA] tabular-nums">
                     {selectedPlayer.terceros_sets_jugados}
                   </p>
@@ -1095,7 +1094,7 @@ ctx.fillText(lastNameParts.join(" "), 96, 495);
                   </p>
                 </div>
 
-                <div className="p-4 text-center">
+                <div className="p-4 text-center bg-[#111111]">
                   <p className="text-3xl font-black text-[#7D9B56] tabular-nums">
                     {selectedPlayer.terceros_sets_ganados}
                   </p>
@@ -1104,7 +1103,7 @@ ctx.fillText(lastNameParts.join(" "), 96, 495);
                   </p>
                 </div>
 
-                <div className="p-4 text-center">
+                <div className="p-4 text-center bg-[#111111]">
                   <p className="text-3xl font-black text-[#b54848] tabular-nums">
                     {tercerosPerdidos}
                   </p>
@@ -1116,7 +1115,7 @@ ctx.fillText(lastNameParts.join(" "), 96, 495);
 
               <div
                 style={{ animationDelay: "340ms" }}
-                className="stagger-in border-t border-b border-zinc-800 py-4 flex items-center justify-between"
+                className="stagger-in py-4 flex items-center justify-between"
               >
                 <span className="text-xs uppercase tracking-wider text-zinc-400 font-bold">
                   Efectividad en 3er set
@@ -1148,7 +1147,7 @@ ctx.fillText(lastNameParts.join(" "), 96, 495);
 
               <div
                 style={{ animationDelay: "300ms" }}
-                className="stagger-in mx-auto w-32 h-32 overflow-hidden border border-zinc-700 bg-zinc-900 flex items-center justify-center"
+                className="stagger-in mx-auto w-32 h-32 overflow-hidden bg-zinc-900 flex items-center justify-center"
               >
                 {!imgError ? (
                   <img
@@ -1183,7 +1182,7 @@ ctx.fillText(lastNameParts.join(" "), 96, 495);
             </div>
           )}
 
-          {/* SLIDE 7: TARJETA FINAL (#ranking abajo de Mejor Racha con el mismo tamaño) */}
+          {/* SLIDE 7: TARJETA FINAL */}
           {slideIndex === 7 && (
             <div className="flex flex-col justify-between h-full gap-3">
               <div
@@ -1199,11 +1198,15 @@ ctx.fillText(lastNameParts.join(" "), 96, 495);
                       CAT. {selectedPlayer.categoria_principal}
                     </span>
                   </div>
-                  
-                  <h3 className="font-serif text-5xl sm:text-[52px] font-black tracking-tight leading-[1.35] text-[#F4F1EA] mt-3">
-  <span className="block">{displayPlayerName.split(" ")[0]}</span>
-  <span className="block">{displayPlayerName.split(" ").slice(1).join(" ")}</span>
-</h3>
+
+                  <h3 className="font-serif text-5xl sm:text-[52px] font-black tracking-tight leading-[1.15] text-[#F4F1EA] mt-3">
+                    <span className="block">
+                      {displayPlayerName.split(" ")[0]}
+                    </span>
+                    <span className="block">
+                      {displayPlayerName.split(" ").slice(1).join(" ")}
+                    </span>
+                  </h3>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5 my-2">
@@ -1331,7 +1334,7 @@ ctx.fillText(lastNameParts.join(" "), 96, 495);
         </div>
 
         {/* Footer de navegación */}
-        <div className="z-20 pt-3 border-t border-zinc-900 flex items-center justify-between text-xs text-zinc-400">
+        <div className="z-20 pt-3 flex items-center justify-between text-xs text-zinc-400">
           <button
             onClick={prevSlide}
             disabled={slideIndex === 0}
