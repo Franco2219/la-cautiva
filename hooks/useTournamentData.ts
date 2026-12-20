@@ -747,30 +747,31 @@ const findTotalColumnIndex = (rows: any[]): number => {
             }
             const validPlayersIndices: number[] = []; const players: string[] = []; const positions: string[] = []; const points: string[] = []; const diff: string[] = []; const gamesDiff: string[] = []; 
             
-            // --- NUEVA LÓGICA DAMAS: BÚSQUEDA DINÁMICA DE COLUMNAS ---
-            let posIdx = 4; let ptsIdx = 5; let setsIdx = 6; let gamesIdx = 7;
-            const isDamas = categoryShort.toLowerCase().includes("damas") || (navState && navState.gender === "damas");
-            
-            if (isDamas) {
-                // Buscamos primero en la fila del grupo (rows[i]), si no está, vamos a la primera fila de la hoja (rows[0])
-                const searchRow = rows[i].some((h: any) => h && ["posici", "puntos", "sets", "games"].some(k => h.toString().toLowerCase().includes(k))) ? rows[i] : rows[0];
-                
-                if (searchRow) {
-                    const headerLower = searchRow.map((h: any) => h ? h.toString().toLowerCase().trim() : "");
-                    
-                    // Busca las palabras exactas
-                    const fPos = headerLower.findIndex((h: string) => h === "posicion" || h === "posición");
-                    const fPts = headerLower.findIndex((h: string) => h === "puntos");
-                    const fSets = headerLower.findIndex((h: string) => h === "sets");
-                    const fGames = headerLower.findIndex((h: string) => h === "games");
-                    
-                    if (fPos !== -1) posIdx = fPos;
-                    if (fPts !== -1) ptsIdx = fPts;
-                    if (fSets !== -1) setsIdx = fSets;
-                    if (fGames !== -1) gamesIdx = fGames;
-                }
-            }
-            // ---------------------------------------------------------
+            // --- BÚSQUEDA DINÁMICA DE COLUMNAS (TODOS LOS TORNEOS) ---
+let posIdx = 4; let ptsIdx = 5; let setsIdx = 6; let gamesIdx = 7;
+
+if (tournamentShort.toLowerCase() === "masters") {
+    posIdx = 5; ptsIdx = 6; setsIdx = 7; gamesIdx = 8;
+}
+
+const searchRow = rows[i].some((h: any) =>
+    h && ["posici", "puntos", "sets", "games"].some(k => h.toString().toLowerCase().includes(k))
+) ? rows[i] : rows[0];
+
+if (searchRow) {
+    const headerLower = searchRow.map((h: any) => h ? h.toString().toLowerCase().trim() : "");
+
+    const fPos = headerLower.findIndex((h: string) => h.includes("posici"));
+    const fPts = headerLower.findIndex((h: string) => h.includes("puntos") || h === "pts");
+    const fSets = headerLower.findIndex((h: string) => h.includes("sets"));
+    const fGames = headerLower.findIndex((h: string) => h.includes("games"));
+
+    if (fPos !== -1) posIdx = fPos;
+    if (fPts !== -1) ptsIdx = fPts;
+    if (fSets !== -1) setsIdx = fSets;
+    if (fGames !== -1) gamesIdx = fGames;
+}
+// ---------------------------------------------------------
 
             playersRaw.forEach((row, index) => { 
                 const pName = row && row[ 0 ] ? row[ 0 ] : ""; 
