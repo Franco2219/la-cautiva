@@ -22,6 +22,11 @@ export interface WrappedPlayer {
   terceros_sets_jugados: number;
   terceros_sets_ganados: number;
   efectividad_3er_set: string;
+top20_pj: number;
+top20_pg: number;
+top20_mejor_victoria: string;
+top20_detalle_categorias: string[];
+ranking_evolucion: { torneo: string; pos: number }[];
 }
 
 const WRAPPED_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTh4uKqSzG_egJjJH8uQ53Q2pMLgaidvIkCgR9OcLOilD7IAYq2ubjyXTw-ovOgA8cT6WAtMOKG-QQb/pub?gid=22657792&single=true&output=csv";
@@ -85,6 +90,25 @@ export async function getWrappedPlayers(): Promise<WrappedPlayer[]> {
       terceros_sets_jugados: Number(c[20]) || 0,
       terceros_sets_ganados: Number(c[21]) || 0,
       efectividad_3er_set: c[22] ?? "-",
+      // Dentro de return lines.slice(1).map((line) => { ... })
+top20_pj: Number(c[23]) || 0,
+top20_pg: Number(c[24]) || 0,
+top20_mejor_victoria: c[25] && c[25] !== "-" ? c[25] : "",
+top20_detalle_categorias:
+  c[26] && c[26] !== "-"
+    ? c[26].split(" | ").map((s) => s.trim()).filter(Boolean)
+    : [],
+ranking_evolucion:
+  c[27] && c[27] !== "-"
+    ? c[27]
+        .split("|")
+        .map((pair) => {
+          const [torneo, posStr] = pair.split(":");
+          const pos = Number(posStr);
+          return torneo && pos > 0 ? { torneo: torneo.trim(), pos } : null;
+        })
+        .filter((x): x is { torneo: string; pos: number } => Boolean(x))
+    : [],
     };
   });
 }

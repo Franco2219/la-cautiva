@@ -265,6 +265,148 @@ function resolveAtpFlag(player: WrappedPlayer): {
 }
 
 export default function WrappedClient({ players }: Props) {
+  function RankingEvolutionChart({
+    data,
+  }: {
+    data: { torneo: string; pos: number }[];
+  }) {
+    if (!data || data.length === 0) {
+      return (
+        <div className="bg-[#111111] p-5 text-sm text-zinc-400">
+          Todavía no hay suficientes torneos cargados para trazar tu curva de ranking.
+        </div>
+      );
+    }
+  
+    const width = 340;
+    const height = 220;
+    const padX = 28;
+    const padY = 26;
+  
+    const maxPos = Math.max(...data.map((d) => d.pos), 10);
+    const minPos = 1;
+  
+    const points = data.map((d, i) => {
+      const x =
+        data.length === 1
+          ? width / 2
+          : padX + (i / (data.length - 1)) * (width - padX * 2);
+      const y =
+        padY +
+        ((d.pos - minPos) / Math.max(1, maxPos - minPos)) * (height - padY * 2);
+      return { ...d, x, y };
+    });
+  
+    const pathD = points
+      .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+      .join(" ");
+  
+    return (
+      <div className="bg-[#111111] p-3 border border-zinc-900">
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          className="w-full h-auto overflow-visible"
+        >
+          <defs>
+            <filter id="meteorGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <linearGradient id="fluorTrail" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#FF5F1F" stopOpacity="0.25" />
+              <stop offset="65%" stopColor="#FF7A00" stopOpacity="0.85" />
+              <stop offset="100%" stopColor="#FFAE42" stopOpacity="1" />
+            </linearGradient>
+          </defs>
+  
+          {[minPos, Math.round((minPos + maxPos) / 2), maxPos].map((lvl) => {
+            const y =
+              padY +
+              ((lvl - minPos) / Math.max(1, maxPos - minPos)) * (height - padY * 2);
+            return (
+              <g key={lvl}>
+                <line
+                  x1={padX}
+                  y1={y}
+                  x2={width - padX}
+                  y2={y}
+                  stroke="#222222"
+                  strokeDasharray="3 4"
+                />
+                <text
+                  x={padX - 8}
+                  y={y + 3}
+                  textAnchor="end"
+                  className="fill-zinc-500 text-[9px] font-bold"
+                >
+                  #{lvl}
+                </text>
+              </g>
+            );
+          })}
+  
+          <path
+            d={pathD}
+            fill="none"
+            stroke="#FF5F1F"
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            opacity="0.28"
+            pathLength={1}
+            className="meteor-line"
+          />
+  
+          <path
+            d={pathD}
+            fill="none"
+            stroke="url(#fluorTrail)"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            filter="url(#meteorGlow)"
+            pathLength={1}
+            className="meteor-line"
+          />
+  
+          <circle r="5" fill="#FFF3D6" filter="url(#meteorGlow)">
+            <animateMotion dur="3s" fill="freeze" path={pathD} />
+          </circle>
+  
+          {points.map((p, i) => (
+            <g
+              key={`${p.torneo}-${i}`}
+              className="meteor-dot"
+              style={{
+                animationDelay: `${(i / Math.max(1, points.length - 1)) * 2.7}s`,
+              }}
+            >
+              <circle cx={p.x} cy={p.y} r="3.5" fill="#FF5F1F" />
+              <text
+                x={p.x}
+                y={p.y - 8}
+                textAnchor="middle"
+                className="fill-[#F4F1EA] text-[9px] font-black"
+              >
+                #{p.pos}
+              </text>
+              <text
+                x={p.x}
+                y={height - 6}
+                textAnchor="middle"
+                className="fill-zinc-500 text-[8px] font-semibold"
+              >
+                {p.torneo.slice(0, 4)}
+              </text>
+            </g>
+          ))}
+        </svg>
+      </div>
+    );
+  }
   const [search, setSearch] = useState("");
   const [catFilter, setCatFilter] = useState<string>("TODAS");
   const [selectedPlayer, setSelectedPlayer] = useState<WrappedPlayer | null>(null);
@@ -277,7 +419,7 @@ export default function WrappedClient({ players }: Props) {
   const dragStartX = useRef<number | null>(null);
   const dragStartY = useRef<number | null>(null);
 
-  const TOTAL_SLIDES = 8;
+  const TOTAL_SLIDES = 10;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -1127,8 +1269,100 @@ export default function WrappedClient({ players }: Props) {
             </div>
           )}
 
-          {/* SLIDE 6: TU PAR ATP */}
-          {slideIndex === 6 && (
+{slideIndex === 6 && (
+  <div className="space-y-6">
+    <div style={{ animationDelay: "60ms" }} className="stagger-in">
+      <p className="text-[11px] uppercase tracking-[0.22em] text-[#B85032] font-bold">
+        Cruce contra la élite
+      </p>
+      <h2 className="text-3xl font-black mt-1 text-[#F4F1EA]">
+        Vs. Top 20
+      </h2>
+    </div>
+
+    {selectedPlayer.top20_detalle_categorias.length > 1 ? (
+      <div className="space-y-3">
+        {selectedPlayer.top20_detalle_categorias.map((line, i) => (
+          <div
+            key={i}
+            style={{ animationDelay: `${160 + i * 140}ms` }}
+            className="stagger-in bg-[#111111] border-l-2 border-[#B85032] p-4"
+          >
+            <p className="text-sm font-bold text-[#F4F1EA] leading-snug">
+              {line}
+            </p>
+          </div>
+        ))}
+      </div>
+    ) : (
+      <div
+        style={{ animationDelay: "180ms" }}
+        className="stagger-in space-y-5"
+      >
+        <p className="text-xl leading-relaxed text-zinc-200">
+          Este año jugaste{" "}
+          <strong className="text-3xl font-black text-[#F4F1EA] tabular-nums">
+            {selectedPlayer.top20_pj}
+          </strong>{" "}
+          veces contra los mejores 20 de tu categoría{" "}
+          <span className="text-[#B85032] font-bold">
+            ({selectedPlayer.categoria_principal})
+          </span>
+          .
+        </p>
+
+        <div className="grid grid-cols-2 gap-2">
+          <div className="bg-[#111111] p-4 text-center">
+            <p className="text-4xl font-black text-[#7D9B56] tabular-nums">
+              {selectedPlayer.top20_pg}
+            </p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mt-1">
+              Victorias
+            </p>
+          </div>
+          <div className="bg-[#111111] p-4 text-center">
+            <p className="text-4xl font-black text-[#F4F1EA] tabular-nums">
+              {selectedPlayer.top20_pj > 0
+                ? `${Math.round(
+                    (selectedPlayer.top20_pg / selectedPlayer.top20_pj) * 100
+                  )}%`
+                : "0%"}
+            </p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mt-1">
+              Efectividad
+            </p>
+          </div>
+        </div>
+
+        {selectedPlayer.top20_mejor_victoria && (
+          <div className="pt-2 border-t border-zinc-900">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-zinc-500 font-bold">
+              Tu mejor victoria del año
+            </p>
+            <p className="text-2xl font-black text-[#FF5F1F] mt-1">
+              vs {selectedPlayer.top20_mejor_victoria}
+            </p>
+          </div>
+        )}
+      </div>
+    )}
+  </div>
+)}  
+{/* SLIDE 7: EVOLUCIÓN EN EL RANKING */}
+{slideIndex === 7 && (
+  <div className="space-y-5">
+    <div style={{ animationDelay: "60ms" }} className="stagger-in">
+      <p className="text-[11px] uppercase tracking-[0.22em] text-[#B85032] font-bold">
+        Temporada 2026
+      </p>
+      <h2 className="text-3xl font-black mt-1 text-[#F4F1EA]">
+        Tu Evolución en el Ranking
+      </h2>
+    </div>
+    <RankingEvolutionChart data={selectedPlayer.ranking_evolucion} />
+  </div>
+)}
+          {slideIndex === 8 && (
             <div className="text-center space-y-5">
               <p
                 style={{ animationDelay: "60ms" }}
@@ -1183,7 +1417,7 @@ export default function WrappedClient({ players }: Props) {
           )}
 
           {/* SLIDE 7: TARJETA FINAL */}
-          {slideIndex === 7 && (
+          {slideIndex === 9 && (
             <div className="flex flex-col justify-between h-full gap-3">
               <div
                 style={{ animationDelay: "60ms" }}
@@ -1393,6 +1627,35 @@ export default function WrappedClient({ players }: Props) {
           opacity: 0;
           animation: staggerReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
+          @keyframes drawMeteor {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes popDot {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.meteor-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: drawMeteor 3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.meteor-dot {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: popDot 0.35s ease-out forwards;
+}
       `}</style>
     </main>
   );
