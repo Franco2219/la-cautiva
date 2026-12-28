@@ -181,7 +181,6 @@ function formatAchievements(player: WrappedPlayer): {
       }
     }
   }
-  }
 
   let parsedCount = 0;
   if (/bicampe[oó]n/i.test(resClean)) parsedCount = 2;
