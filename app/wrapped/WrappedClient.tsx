@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import type { WrappedPlayer } from "@/lib/wrapped";
+import { MissingPlayerForm } from "./MissingPlayerForm";
 
 interface Props {
   players: WrappedPlayer[];
@@ -273,7 +274,7 @@ export default function WrappedClient({ players }: Props) {
     if (!data || data.length === 0) {
       return (
         <div className="bg-[#111111] p-5 text-sm text-zinc-400">
-          Todavía no hay suficientes torneos cargados para trazar tu curva de ranking.
+          No hay suficientes torneos cargados para trazar tu curva de ranking.
         </div>
       );
     }
@@ -803,11 +804,17 @@ export default function WrappedClient({ players }: Props) {
               </button>
             ))}
 
-            {filteredPlayers.length === 0 && (
-              <p className="text-center text-zinc-500 py-10 text-sm">
-                No encontramos ningún jugador con ese nombre.
-              </p>
-            )}
+{filteredPlayers.length === 0 && (
+  <div className="py-10 text-center">
+    <p className="text-sm text-zinc-500">
+      No encontramos ningún jugador con ese nombre.
+    </p>
+    <MissingPlayerForm
+      initialQuery={search}
+      formspreeEndpoint="https://formspree.io/f/xpqpqzdg"
+    />
+  </div>
+)}
           </div>
         </div>
       </main>
