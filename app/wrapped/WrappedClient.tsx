@@ -151,7 +151,7 @@ function formatAchievements(player: WrappedPlayer): {
   const tornClean = cleanText(tornRaw);
 
   const isChampion = /campe[oó]n|bicampe[oó]n|tricampe[oó]n/i.test(resClean);
-  const isFinalist = /finalista/i.test(resClean);
+  const isFinalist = /\bfinalista\b/i.test(resClean);
 
   const splitTournaments = (str: string) =>
     str
@@ -166,18 +166,21 @@ function formatAchievements(player: WrappedPlayer): {
     }
   }
 
-  const extraFromRes = resClean
-    .replace(
-      /^(bi|tri)?campe[oó]n(es)?\s*(x\s*\d+|\d+\s*veces|\d+\s*t[ií]tulos?)?\s*[:\-·]?\s*/i,
-      ""
-    )
-    .trim();
-  if (extraFromRes && !/^\d+$/.test(extraFromRes)) {
-    for (const t of splitTournaments(extraFromRes)) {
-      if (!tournaments.some((x) => x.toLowerCase() === t.toLowerCase())) {
-        tournaments.push(t);
+  if (isChampion) {
+    const extraFromRes = resClean
+      .replace(
+        /^(bi|tri)?campe[oó]n(es)?\s*(x\s*\d+|\d+\s*veces|\d+\s*t[ií]tulos?)?\s*[:\-·]?\s*/i,
+        ""
+      )
+      .trim();
+    if (extraFromRes && !/^\d+$/.test(extraFromRes)) {
+      for (const t of splitTournaments(extraFromRes)) {
+        if (!tournaments.some((x) => x.toLowerCase() === t.toLowerCase())) {
+          tournaments.push(t);
+        }
       }
     }
+  }
   }
 
   let parsedCount = 0;
