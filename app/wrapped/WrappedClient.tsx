@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import type { WrappedPlayer } from "@/lib/wrapped";
 import { MissingPlayerForm } from "./MissingPlayerForm";
+import clubIcon from "@/app/icon.png";
 
 interface Props {
   players: WrappedPlayer[];
@@ -715,6 +716,25 @@ export default function WrappedClient({ players }: Props) {
         ctx.fillStyle = "#52525b";
         ctx.font = "700 28px sans-serif";
         ctx.fillText("www.lacautivatenisypadel.com.ar/wrapped", 96, 1780);
+        try {
+          const logoImg = new Image();
+          logoImg.crossOrigin = "anonymous";
+          await new Promise<void>((resolve, reject) => {
+            logoImg.onload = () => resolve();
+            logoImg.onerror = () => reject();
+            logoImg.src = clubIcon.src;
+          });
+
+          const targetH = 64;
+          const targetW =
+            (logoImg.naturalWidth / logoImg.naturalHeight) * targetH;
+          ctx.save();
+          ctx.globalAlpha = 0.88;
+          ctx.drawImage(logoImg, 984 - targetW, 1732, targetW, targetH);
+          ctx.restore();
+        } catch {
+          // Si falla la carga del ícono, se genera la imagen igual
+        }
       }
 
       const blob = await new Promise<Blob | null>((resolve) =>
@@ -1456,9 +1476,16 @@ export default function WrappedClient({ players }: Props) {
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-extrabold uppercase tracking-[0.24em] text-zinc-500">
-                      LA CAUTIVA · 2026
-                    </span>
+                  <div className="flex items-center gap-2 min-w-0">
+                      <img
+                        src={clubIcon.src}
+                        alt="La Cautiva"
+                        className="h-5 w-5 rounded-sm object-contain shrink-0"
+                      />
+                      <span className="text-[10px] font-extrabold uppercase tracking-[0.24em] text-zinc-500">
+                        LA CAUTIVA · 2026
+                      </span>
+                    </div>
                     <span className="text-xs font-black uppercase tracking-wider bg-[#1B1B1B] px-2.5 py-1 text-[#B85032]">
                       CAT. {selectedPlayer.categoria_principal}
                     </span>
