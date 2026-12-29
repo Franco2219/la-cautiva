@@ -183,8 +183,9 @@ function formatAchievements(player: WrappedPlayer): {
   }
 
   let parsedCount = 0;
-  if (/bicampe[oó]n/i.test(resClean)) parsedCount = 2;
+  if (/tetracampe[oó]n/i.test(resClean)) parsedCount = 4;
   else if (/tricampe[oó]n/i.test(resClean)) parsedCount = 3;
+  else if (/bicampe[oó]n/i.test(resClean)) parsedCount = 2;
   else {
     const countMatch = resClean.match(
       /x\s*(\d+)|(\d+)\s*(?:t[ií]tulo|veces|campeonato)/i
@@ -199,13 +200,20 @@ function formatAchievements(player: WrappedPlayer): {
     : 0;
 
   if (isChampion) {
+    const championLabels: Record<number, string> = {
+      1: "Campeón",
+      2: "Bicampeón",
+      3: "Tricampeón",
+      4: "Tetracampeón",
+    };
+    const title = championLabels[trophyCount] ?? `Campeón (${trophyCount})`;
     const cups = "🏆".repeat(Math.min(trophyCount, 6));
     const tLabel = tournaments.join(" · ");
     return {
       emojiPrefix: cups,
-      headline: trophyCount > 1 ? `Campeón (${trophyCount})` : "Campeón",
+      headline: title,
       tournamentsLine: tLabel,
-      compactCardText: tLabel ? `${cups} ${tLabel}` : `${cups} Campeón`,
+      compactCardText: tLabel ? `${cups} ${title} · ${tLabel}` : `${cups} ${title}`,
     };
   }
 
@@ -687,8 +695,22 @@ export default function WrappedClient({ players }: Props) {
         ctx.fillText("MEJOR RESULTADO", rightX + 34, row3Y + 58);
 
         ctx.fillStyle = "#f4f1ea";
-        ctx.font = "900 38px sans-serif";
-        ctx.fillText(achievement.compactCardText, rightX + 34, row3Y + 145);
+        ctx.font = "900 36px sans-serif";
+        const topLine = achievement.emojiPrefix
+          ? `${achievement.emojiPrefix} ${achievement.headline}`
+          : achievement.headline;
+        ctx.fillText(topLine, rightX + 34, row3Y + 128);
+
+        if (achievement.tournamentsLine) {
+          ctx.fillStyle = "#b85032";
+          ctx.font = "700 22px sans-serif";
+          ctx.fillText(
+            achievement.tournamentsLine,
+            rightX + 34,
+            row3Y + 178,
+            boxW - 68
+          );
+        }
 
         ctx.fillStyle = "#52525b";
         ctx.font = "700 28px sans-serif";
@@ -1524,9 +1546,19 @@ export default function WrappedClient({ players }: Props) {
                     <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-zinc-500">
                       MEJOR RESULTADO
                     </p>
-                    <p className="text-sm font-black text-[#F4F1EA] leading-snug mt-1">
-                      {achievements.compactCardText}
-                    </p>
+                    <div className="mt-1 space-y-1">
+                      <p className="text-sm font-black text-[#F4F1EA] leading-tight">
+                        {achievements.emojiPrefix && (
+                          <span className="mr-1.5">{achievements.emojiPrefix}</span>
+                        )}
+                        {achievements.headline}
+                      </p>
+                      {achievements.tournamentsLine && (
+                        <p className="text-[11px] font-semibold text-[#B85032] leading-snug">
+                          {achievements.tournamentsLine}
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
