@@ -413,7 +413,7 @@ export default function Home() {
                   <span className="relative inline-flex rounded-full h-3 w-3 bg-[#b35a38]"></span>
                 </span>
                 <p className="font-black uppercase tracking-wide text-sm md:text-base">
-                  Se viene el ATP Finals! Los mejores 8 de cada categoria en el Club!
+                  Gracias por acompañarnos en el 2026! Nos vemos en el 2027 con mucho mas tenis!
                 </p>
               </div>
             </div>
