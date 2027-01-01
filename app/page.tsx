@@ -107,6 +107,7 @@ const RenderBreadcrumb = ({ navState, historyTourSelected, selectedPlayerForStat
     // Rama Torneos (Caballeros / Damas)
     const genderLabel = navState.gender ? (navState.gender.charAt(0).toUpperCase() + navState.gender.slice(1)) : (navState.type ? navState.type.charAt(0).toUpperCase() + navState.type.slice(1) : "");
     if (genderLabel) items.push(genderLabel);
+    if (navState.tourYear) items.push(navState.tourYear);
 
     const categoryLabel = navState.selectedCategory || navState.category || navState.currentCat;
     if (categoryLabel) items.push(categoryLabel.startsWith("Categoría") ? categoryLabel : `Categoría ${categoryLabel}`);
@@ -424,10 +425,10 @@ export default function Home() {
           
           {navState.level === "main-menu" && (
             <div className="grid grid-cols-1 gap-4 text-center">
-              <Button onClick={() => setNavState({ level: "category-selection", type: "caballeros" })} className={buttonStyle}>CABALLEROS</Button>
+              <Button onClick={() => setNavState({ level: "tournament-year-selection", type: "caballeros" })} className={buttonStyle}>CABALLEROS</Button>
               <Button onClick={() => {
                   sendGAEvent('event', 'button_click', { event_label: 'Menu: Damas' });
-                  setNavState({ level: "category-selection", type: "damas" });
+                  setNavState({ level: "tournament-year-selection", type: "damas" });
               }} className={buttonStyle}>DAMAS</Button>
               <Button onClick={() => {
                   sendGAEvent('event', 'button_click', { event_label: 'Menu Principal: Ranking' });
@@ -490,9 +491,28 @@ export default function Home() {
                     sendGAEvent('event', 'button_click', { event_label: 'Ver Ranking 2026' });
                     setNavState({ level: "category-selection", type: "ranking", year: "2026" });
                 }} className={buttonStyle}>Ranking 2026</Button>
+                <Button onClick={() => {
+                    sendGAEvent('event', 'button_click', { event_label: 'Ver Ranking 2027' });
+                    setNavState({ level: "category-selection", type: "ranking", year: "2027" });
+                }} className={buttonStyle}>Ranking 2027</Button>
             </div>
           )}
-          
+          {navState.level === "tournament-year-selection" && (
+            <div className="space-y-4 text-center">
+              <Button
+                onClick={() => setNavState({ ...navState, level: "category-selection", tourYear: "2026" })}
+                className={buttonStyle}
+              >
+                Temporada 2026
+              </Button>
+              <Button
+                onClick={() => setNavState({ ...navState, level: "category-selection", tourYear: "2027" })}
+                className={buttonStyle}
+              >
+                Temporada 2027
+              </Button>
+            </div>
+          )}
           {navState.level === "category-selection" && (
             <div className="space-y-4 text-center">
               {["Categoría A", "Categoría B1", "Categoría B2", "Categoría C"].map((cat) => (
@@ -547,7 +567,7 @@ export default function Home() {
                       if (effectiveType === "direct") { 
                           setNavState({ ...navState, level: "tournament-phases", tournament: t.name, tournamentShort: t.short, currentTour: t.short, currentCat: navState.category, hasGroups: false }); 
                       } else { 
-                          fetchGroupPhase(navState.category, t.short); 
+                          fetchGroupPhase(navState.category, t.short, navState.tourYear); 
                       }
                     }} className={buttonStyle}> {t.name}
                   </Button>
@@ -562,12 +582,12 @@ export default function Home() {
                 <Button onClick={() => {
                     setNavState({ ...navState, modality: "S" });
                     // Busca la fase de grupos para cualquier categoría en Singles
-                    fetchGroupPhase(`${navState.category} Singles`, navState.tournamentShort);
+                    fetchGroupPhase(`${navState.category} Singles`, navState.tournamentShort, navState.tourYear);
                 }} className={buttonStyle}>Singles</Button>
                 <Button onClick={() => {
                     setNavState({ ...navState, modality: "D" });
                     // Busca la fase de grupos para cualquier categoría en Dobles
-                    fetchGroupPhase(`${navState.category} Dobles`, navState.tournamentShort);
+                    fetchGroupPhase(`${navState.category} Dobles`, navState.tournamentShort, navState.tourYear);
                 }} className={buttonStyle}>Dobles</Button>
             </div>
           )}
@@ -586,7 +606,7 @@ export default function Home() {
                         const isDobles = navState.currentCat.includes("Dobles");
                         
                         // Le pasamos explícitamente la "D" o la "S" a la función
-                        fetchBracketData(catForBracket, navState.currentTour, isDobles ? "D" : "S"); 
+                        fetchBracketData(catForBracket, navState.currentTour, isDobles ? "D" : "S", navState.tourYear); 
                         
                         setNavState({ ...navState, level: "direct-bracket", tournament: tourName, tournamentShort: navState.currentTour }); 
                     }} className={buttonStyle}><Grid3x3 className="mr-2" /> Cuadro Final</Button>
@@ -598,7 +618,7 @@ export default function Home() {
                   )}
                   <Button onClick={() => { 
                       const tourName = getTournamentName(navState.currentTour);
-                      fetchBracketData(navState.currentCat, navState.currentTour); 
+                      fetchBracketData(navState.currentCat, navState.currentTour, navState.tourYear); 
                       setNavState({ ...navState, level: "direct-bracket", tournament: tourName, tournamentShort: navState.currentTour }); 
                   }} className={buttonStyle}><Grid3x3 className="mr-2" /> Cuadro de Eliminación</Button>
                   <Button onClick={() => {

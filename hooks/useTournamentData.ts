@@ -6,6 +6,7 @@ import {
 } from "../lib/constants";
 import { parseCSV, getTournamentName, getEffectiveTourType } from "../lib/utils";
 import { calculateRankingData } from "../lib/rankingCalculator";
+import { ID_2027 } from "@/lib/constants";
 
 export const useTournamentData = () => {
   const [navState, setNavState] = useState<any>({ level: "home" });
@@ -65,7 +66,7 @@ const findTotalColumnIndex = (rows: any[]): number => {
     setIsLoading(true); 
     setRankingData([]); 
     setHeaders([]);
-    const sheetId = year === "2025" ? ID_2025 : ID_DATOS_GENERALES;
+    const sheetId = year === "2025" ? ID_2025 : year === "2027" ? ID_2027 : ID_DATOS_GENERALES;
     const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(`${categoryShort} ${year}`)}`;
     
     try {
@@ -719,12 +720,13 @@ const findTotalColumnIndex = (rows: any[]): number => {
       setGroupData(groups); setNavState({ ...navState, level: "group-phase", currentCat: categoryShort, currentTour: tournamentShort });
     } catch (e) { alert("Error al procesar el sorteo."); } finally { setIsLoading(false); }
   }
-
-  const fetchGroupPhase = async (categoryShort: string, tournamentShort: string) => {
+  const getYearSuffix = (year?: string) => (year === "2027" ? " 27" : "");
+  const fetchGroupPhase = async (categoryShort: string, tournamentShort: string, year?: string) => {
     setIsLoading(true); setGroupData([]); setIsSorteoConfirmado(false); setIsFixedData(false);
+    const activeYear = year || navState.tourYear || "2026";
     try {
-      const sheetName = `Grupos ${tournamentShort} ${categoryShort}`; const url = `https://docs.google.com/spreadsheets/d/${ID_TORNEOS}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
-      const res = await fetch(url); const csvText = await res.text();
+           const sheetName = `Grupos ${tournamentShort} ${categoryShort}${getYearSuffix(activeYear)}`;
+      const url = `https://docs.google.com/spreadsheets/d/${ID_TORNEOS}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`; const res = await fetch(url); const csvText = await res.text();
       if (res.ok && !csvText.includes("<!DOCTYPE html>") && (csvText.includes("Zona") || csvText.includes("Grupo"))) {
         const rows = parseCSV(csvText); const parsedGroups = [];
         for (let i = 0; i < rows.length; i++) {
@@ -789,15 +791,17 @@ if (searchRow) {
             parsedGroups.push({ groupName: rows[ i ][ 0 ], players: players, results: results, positions: positions, points: points, diff: diff, gamesDiff: gamesDiff });
           }
         }
-        if (parsedGroups.length > 0) { setGroupData(parsedGroups); setIsSorteoConfirmado(true); setIsFixedData(true); setNavState({ ...navState, level: "tournament-phases", currentCat: categoryShort, currentTour: tournamentShort, hasGroups: true }); } else { setNavState({ ...navState, level: "tournament-phases", currentCat: categoryShort, currentTour: tournamentShort, hasGroups: false }); }
-      } else { setNavState({ ...navState, level: "tournament-phases", currentCat: categoryShort, currentTour: tournamentShort, hasGroups: false }); }
-    } catch (e) { setNavState({ ...navState, level: "tournament-phases", currentCat: categoryShort, currentTour: tournamentShort, hasGroups: false }); } finally { setIsLoading(false); }
+        if (parsedGroups.length > 0) { setGroupData(parsedGroups); setIsSorteoConfirmado(true); setIsFixedData(true); setNavState({ ...navState, level: "tournament-phases", currentCat: categoryShort, currentTour: tournamentShort, hasGroups: true, tourYear: activeYear }); } else { setNavState({ ...navState, level: "tournament-phases", currentCat: categoryShort, currentTour: tournamentShort, hasGroups: false, tourYear: activeYear }); }
+      } else { setNavState({ ...navState, level: "tournament-phases", currentCat: categoryShort, currentTour: tournamentShort, hasGroups: false, tourYear: activeYear }); }
+    } catch (e) { setNavState({ ...navState, level: "tournament-phases", currentCat: categoryShort, currentTour: tournamentShort, hasGroups: false, tourYear: activeYear }); } finally { setIsLoading(false); }
   }
 
-  const fetchQualifiersAndDraw = async (category: string, tournamentShort: string) => {
-      setIsLoading(true); setGeneratedBracket([]); setIsSorteoConfirmado(false);
-      const sheetName = `Grupos ${tournamentShort} ${category}`; const url = `https://docs.google.com/spreadsheets/d/${ID_TORNEOS}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
-      try {
+  const fetchQualifiersAndDraw = async (category: string, tournamentShort: string, year?: string) => {
+    setIsLoading(true); setGeneratedBracket([]); setIsSorteoConfirmado(false);
+    const activeYear = year || navState.tourYear || "2026";
+    const sheetName = `Grupos ${tournamentShort} ${category}${getYearSuffix(activeYear)}`;
+    const url = `https://docs.google.com/spreadsheets/d/${ID_TORNEOS}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
+    try {
           const response = await fetch(url); const csvText = await response.text(); const rows = parseCSV(csvText); let qualifiers = [];
           for(let i = 0; i < 50; i++) { if (rows[ i ]) { const winnerName = rows[ i ][ 12 ]; const runnerName = rows[ i ][ 13 ]; if (winnerName && winnerName !== "-" && winnerName !== "" && !winnerName.toLowerCase().includes("1ro")) { qualifiers.push({ name: winnerName, rank: 1, groupIndex: i }); } if (runnerName && runnerName !== "-" && runnerName !== "" && !runnerName.toLowerCase().includes("2do")) { qualifiers.push({ name: runnerName, rank: 2, groupIndex: i }); } } }
           if (qualifiers.length >= 3) { const result = generatePlayoffBracket(qualifiers); if (result) { setGeneratedBracket(result.matches); setNavState({ ...navState, level: "generate-bracket", category, tournamentShort, bracketSize: result.bracketSize }); } } else { alert("No se encontraron clasificados para sortear"); }
@@ -818,16 +822,17 @@ if (searchRow) {
     setIsSorteoConfirmado(true);
   }
 
-  const fetchBracketData = async (category: string, tournamentShort: string, modalityParam?: string) => {
-    
+  const fetchBracketData = async (category: string, tournamentShort: string, modalityParam?: string, year?: string) => {
+    const activeYear = year || navState.tourYear || "2026";
+    const suffix = getYearSuffix(activeYear);
     const modality = modalityParam || navState.modality;
     
-    // Por defecto busca la hoja de singles (ej: "Damas A AO")
-    let sheetTarget = `${category} ${tournamentShort}`;
+    // Por defecto busca la hoja de singles (ej: "Damas A AO" o "A Adelaide 27")
+    let sheetTarget = `${category} ${tournamentShort}${suffix}`;
     
-    // Si detecta que es dobles, le agrega la palabra DOBLES al final
+    // Si detecta que es dobles, le agrega la palabra DOBLES
     if (modality === "D") {
-        sheetTarget = `${category} ${tournamentShort} DOBLES`; 
+        sheetTarget = `${category} ${tournamentShort} DOBLES${suffix}`; 
     }
 
     const urlBracket = `https://docs.google.com/spreadsheets/d/${ID_TORNEOS}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetTarget)}`;
@@ -863,13 +868,13 @@ if (searchRow) {
 
             if (navState.gender === "damas" && (tournamentShort === "AO" || tournamentShort === "RG")) {
                 searchTournament = modality === "S" ? "SWAO" : (modality === "D" ? "DWAO" : tournamentShort);
-                searchCategory = cleanCategory; 
+                searchCategory = category.replace("Damas ", "").trim();
             }
             // ----------------------------------
 
             try { const res = await fetch(urlInscriptos); const txt = await res.text(); const rows = parseCSV(txt); const count = rows.filter(r => r[ 0 ] === searchTournament && r[ 1 ] === searchCategory).length; setBracketData({ hasData: false, canGenerate: count >= 4 }); } catch (e) { setBracketData({ hasData: false, canGenerate: false }); }
         } else {
-            const sheetNameGroups = `Grupos ${tournamentShort} ${category}`; const urlGroups = `https://docs.google.com/spreadsheets/d/${ID_TORNEOS}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetNameGroups)}`;
+            const sheetNameGroups = `Grupos ${tournamentShort} ${category}${suffix}`; const urlGroups = `https://docs.google.com/spreadsheets/d/${ID_TORNEOS}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetNameGroups)}`;
             try { const resGroups = await fetch(urlGroups); const txtGroups = await resGroups.text(); const rowsGroups = parseCSV(txtGroups); let foundQualifiers = false; for(let i=0; i<Math.min(rowsGroups.length, 50); i++) { const hasGroupData = rowsGroups[ i ] && rowsGroups[ i ].length > 5 && rowsGroups[ i ][ 5 ] && rowsGroups[ i ][ 5 ] !== "" && rowsGroups[ i ][ 5 ] !== "-"; const hasQualifiersList = rowsGroups[ i ] && rowsGroups[ i ][ 12 ] && rowsGroups[ i ][ 12 ] !== "" && rowsGroups[ i ][ 12 ] !== "-"; if (hasGroupData || hasQualifiersList) { foundQualifiers = true; break; } } setBracketData({ hasData: false, canGenerate: foundQualifiers }); } catch(err2) { setBracketData({ hasData: false, canGenerate: false }); }
         }
     };
@@ -928,7 +933,7 @@ if (searchRow) {
           
           if (tourType !== "direct") {
              try {
-                const sheetNameGroups = `Grupos ${tournamentShort} ${category}`; const urlGroups = `https://docs.google.com/spreadsheets/d/${ID_TORNEOS}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetNameGroups)}`;
+                const sheetNameGroups = `Grupos ${tournamentShort} ${category}${suffix}`; const urlGroups = `https://docs.google.com/spreadsheets/d/${ID_TORNEOS}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetNameGroups)}`;
                 const res = await fetch(urlGroups); const txt = await res.text(); const groupRows = parseCSV(txt);
                 for(let i = 0; i < 50; i++) { if (groupRows[ i ]) { const winnerName = groupRows[ i ][ 12 ]; const runnerName = groupRows[ i ][ 13 ]; if (winnerName && !winnerName.toLowerCase().includes("1ro")) seeds[winnerName] = `1° ZN ${i + 1}`; if (runnerName && !runnerName.toLowerCase().includes("2do")) seeds[runnerName] = `2° ZN ${i + 1}`; } }
              } catch(e) { console.log("Error seeds grupos", e); }
@@ -1010,6 +1015,7 @@ if (searchRow) {
   const goBack = () => {
     setIsSorteoConfirmado(false);
     const levels: any = { 
+        "tournament-year-selection": "main-menu",
         "main-menu": "home", 
         "year-selection": "main-menu", 
         "category-selection": "main-menu", 
@@ -1028,7 +1034,7 @@ if (searchRow) {
         "modality-selection": "tournament-selection"
     };
     let nextLevel = levels[navState.level] || "home";
-
+    if (navState.level === "category-selection" && navState.type !== "ranking") nextLevel = "tournament-year-selection";
     if (navState.level === "direct-bracket" && navState.modality) nextLevel = "modality-selection";
     if (navState.level === "group-phase" && navState.modality) nextLevel = "modality-selection";
 

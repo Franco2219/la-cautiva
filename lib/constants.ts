@@ -4,6 +4,7 @@ export const ID_DATOS_GENERALES = '1RVxm-lcNp2PWDz7HcDyXtq0bWIWA9vtw';
 export const ID_TORNEOS = '117mHAgirc9WAaWjHAhsalx1Yp6DgQj5bv2QpVZ-nWmI'; 
 export const MI_TELEFONO = "5491150568353"; 
 export const TELEFONO_BASTI = "5491123965949"; 
+export const ID_2027 = "1zlmQ4VinfJrebW0C4Xq_8V9apdwFepGmW-LWSPyHFHM";
 
 export const tournaments = [
   { id: "adelaide", name: "Adelaide", short: "Adelaide", type: "direct" },
